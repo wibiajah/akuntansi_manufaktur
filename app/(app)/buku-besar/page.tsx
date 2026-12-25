@@ -8,7 +8,8 @@ export default async function Page({ searchParams }: any) {
   const { periods, current } = await getPeriod(sp.periode);
   const accounts = await q('SELECT * FROM accounts ORDER BY code');
   const a = accounts.find((x) => x.code === sp.akun); // kosong = semua akun
-  const dari = sp.dari || current.start_date, sampai = sp.sampai || current.end_date;
+  const valid = (d: any) => typeof d === 'string' && /^20\d\d-\d\d-\d\d$/.test(d) && !Number.isNaN(Date.parse(d)) && new Date(d).toISOString().startsWith(d);
+  const dari = valid(sp.dari) ? sp.dari : current.start_date, sampai = valid(sp.sampai) ? sp.sampai : current.end_date;
   const opens = await q(`SELECT l.account_id id, sum(l.debit-l.credit) v FROM journal_lines l JOIN journals j ON j.id=l.journal_id
     WHERE j.status='posted' AND j.date < $1 GROUP BY l.account_id`, [dari]);
   const rows = await q(`SELECT l.id, l.account_id, j.date, j.number, j.description, l.debit, l.credit FROM journal_lines l JOIN journals j ON j.id=l.journal_id

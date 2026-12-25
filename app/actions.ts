@@ -42,7 +42,7 @@ export async function saveJournal(_: { error: string }, form: FormData): Promise
   try {
     const date = String(form.get('date'));
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { error: 'Isi tanggal.' };
-    await L.saveJournal({ userId: user.id, date, description: String(form.get('description')).slice(0, 200), lines, postNow, party: String(form.get('party') ?? '').trim().slice(0, 100), due: String(form.get('due') ?? '') });
+    await L.saveJournal({ userId: user.id, date, description: String(form.get('description')).slice(0, 200), lines, postNow, party: String(form.get('party') ?? '').trim().slice(0, 100), due: String(form.get('due') ?? ''), requestId: String(form.get('request') ?? '').slice(0, 64) });
   } catch (e) {
     if (e instanceof L.UserError) return { error: e.message };
     console.error(e);
@@ -75,8 +75,11 @@ export async function addAccount(form: FormData) {
   await run('/akun', 'Akun ditambahkan.', async () => {
     const code = String(form.get('code')).trim(), name = String(form.get('name')).trim(), category = String(form.get('category'));
     if (!/^\d{4}$/.test(code) || !name) throw new L.UserError('Kode harus 4 angka dan nama wajib diisi.');
-    const rows = await q('INSERT INTO accounts(code,name,category,normal_balance) VALUES ($1,$2,$3,$4) ON CONFLICT (code) DO NOTHING RETURNING id',
-      [code, name, category, form.get('normal') === 'K' ? 'K' : 'D']);
+    if (!(await q('SELECT 1 FROM accounts WHERE category=$1 LIMIT 1', [category])).length) throw new L.UserError('Kelompok akun tidak dikenal.');
+    const cash = form.get('cash') === 'on';
+    if (cash && category !== 'Aset Lancar') throw new L.UserError('Akun kas atau bank harus di kelompok Aset Lancar.');
+    const rows = await q('INSERT INTO accounts(code,name,category,normal_balance,is_cash) VALUES ($1,$2,$3,$4,$5) ON CONFLICT (code) DO NOTHING RETURNING id',
+      [code, name, category, form.get('normal') === 'K' ? 'K' : 'D', cash]);
     if (!rows.length) throw new L.UserError('Kode akun sudah dipakai.');
   });
 }

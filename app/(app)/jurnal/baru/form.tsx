@@ -1,5 +1,5 @@
 'use client';
-import { useActionState, useState, startTransition } from 'react';
+import { useActionState, useRef, useState, startTransition } from 'react';
 import { warnings } from '@/lib/transaksi.mjs';
 import { saveJournal } from '../../../actions';
 
@@ -9,6 +9,7 @@ const blank = (account = '', side?: string): Line => ({ key: ++n, account, debit
 
 export default function Form({ accounts, templates, today }: any) {
   const [lines, setLines] = useState<Line[]>(() => [blank(), blank()]);
+  const request = useRef('');
   const [state, action, pending] = useActionState(saveJournal, { error: '' });
   const set = (i: number, patch: Partial<Line>) => setLines(lines.map((l, x) => (x === i ? { ...l, ...patch } : l)));
   const total = (f: 'debit' | 'credit') => lines.reduce((t, l) => t + Math.round(Number(l[f] || 0) * 100), 0);
@@ -20,6 +21,7 @@ export default function Form({ accounts, templates, today }: any) {
     const data = new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter);
     const odd = data.get('intent') === 'post' ? warnings(lines, accounts) : [];
     if (odd.length && !window.confirm(`Saldo ${odd.join(', ')} akan menjadi minus. Tetap posting?`)) return;
+    data.set('request', request.current ||= crypto.randomUUID());
     startTransition(() => action(data));
   }}>
     {state.error && <p className="notice bad" role="alert">{state.error}</p>}

@@ -1,11 +1,12 @@
 'use client';
-import { useActionState, useState, startTransition } from 'react';
+import { useActionState, useRef, useState, startTransition } from 'react';
 import { saveJournal } from '../../actions';
 import { TYPES, build, warnings } from '@/lib/transaksi.mjs';
 
 export default function Form({ accounts, today, parties }: any) {
   const [type, setType] = useState<keyof typeof TYPES>('beli');
   const [amount, setAmount] = useState(''), [hpp, setHpp] = useState(''), [rate, setRate] = useState('11'), [pay, setPay] = useState('1102');
+  const request = useRef('');
   const [state, action, pending] = useActionState(saveJournal, { error: '' });
   const t: any = TYPES[type];
   const method = t.pay ? (t.pay[pay] ? pay : '1102') : '';
@@ -19,6 +20,7 @@ export default function Form({ accounts, today, parties }: any) {
     const data = new FormData(e.currentTarget);
     const odd = warnings(lines.map((l: any) => ({ ...l, account: l.acc?.id })), accounts);
     if (odd.length && !window.confirm(`Saldo ${odd.join(', ')} akan menjadi minus. Tetap posting?`)) return;
+    data.set('request', request.current ||= crypto.randomUUID());
     startTransition(() => action(data));
   }}>
     {state.error && <p className="notice bad" role="alert">{state.error}</p>}

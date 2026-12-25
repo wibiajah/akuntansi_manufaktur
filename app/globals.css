@@ -88,3 +88,4 @@ label input[type=date]{min-width:150px}
 td select{width:100%;min-width:150px;max-width:260px}
 td input[type=number]{width:130px}
 td select[name=activity]{min-width:120px}
+label input[type=checkbox]{width:22px;min-height:22px}

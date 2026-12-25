@@ -26,6 +26,7 @@ export function Export({ name }: { name: string }) {
       s.querySelectorAll('tr').forEach((tr) => out.push([...tr.cells].map((c) => {
         let v = c.textContent ?? '';
         if (c.classList.contains('num') && c.tagName === 'TD') v = v.replace(/\./g, '').replace(/^\((.*)\)$/, '-$1');
+        else if (/^[=+\-@\t\r]/.test(v)) v = `'${v}`; // cegah teks dijalankan sebagai rumus di Excel
         return `"${v.replace(/"/g, '""')}"`;
       }).join(';')));
       out.push('');

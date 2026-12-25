@@ -20,7 +20,8 @@ export default async function Page({ searchParams }: any) {
   const of = (code: string) => Number(flow.find((f) => f.code === code)?.v ?? 0);
   const wip = stock.find((s) => s.code === '1105');
   const awal = Number(wip?.awal ?? 0), akhir = awal + Number(wip?.masuk ?? 0) - Number(wip?.keluar ?? 0);
-  const cost: [string, number][] = [['Bahan baku dipakai', -of('1104')], ['Tenaga kerja langsung', -of('5102')], ['Overhead pabrik', -of('5103')]];
+  const cost: [string, number][] = [['Bahan baku dipakai', -of('1104')], ['Tenaga kerja langsung', -of('5102')], ['Overhead pabrik', -of('5103')],
+    ['Biaya lain (jurnal manual)', -flow.filter((f) => !['1104', '5102', '5103', '1105', '1106'].includes(f.code)).reduce((t, f) => t + Number(f.v), 0)]];
   const total = cost.reduce((t, c) => t + c[1], 0);
   return <>
     <h1>Stok dan harga pokok produksi</h1>

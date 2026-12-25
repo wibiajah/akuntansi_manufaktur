@@ -18,6 +18,7 @@ export default async function Page({ searchParams }: any) {
       <label>Nama<input name="name" required /></label>
       <label>Kelompok<select name="category">{categories.map((c) => <option key={c}>{c}</option>)}</select></label>
       <label>Saldo normal<select name="normal"><option value="D">Debit</option><option value="K">Kredit</option></select></label>
+      <label>Akun kas atau bank<input type="checkbox" name="cash" /></label>
       <Submit>Tambah akun</Submit>
     </form>}
     <div className="scroll"><table>

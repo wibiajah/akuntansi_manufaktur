@@ -12,10 +12,11 @@ function statements(r: any): [string, Row[]][] {
   const list = (xs: any[], minus = false): Row[] => xs.map((x) => [x.name, minus ? -x.v : x.v]);
   const net = sum(r.sales), gross = net - sum(r.cogs), before = gross - sum(r.opex);
   const capital = r.equity.find((x: any) => x.code === '3101')?.v ?? 0;
+  const other = sum(r.equity.filter((x: any) => !['3101', '3201', '3301', ''].includes(x.code)));
   return [
     ['Laba rugi', [...list(r.sales), ['Penjualan bersih', net, true], ...list(r.cogs, true), ['Laba kotor', gross, true], ...list(r.opex, true), ['Laba sebelum pajak', before, true], ...list(r.tax, true), ['Laba bersih', r.profit, true]]],
     ['Posisi keuangan (neraca)', [...list(r.assets), ['Total aset', r.totalAssets, true], ...list(r.debts), ['Total liabilitas', r.totalDebts, true], ...list(r.equity), ['Total ekuitas', r.totalEquity, true], ['Total liabilitas dan ekuitas', r.totalRight, true]]],
-    ['Perubahan ekuitas', [['Modal saham', capital], ['Laba ditahan sebelum periode ini', r.totalEquity - capital - r.profit], ['Laba bersih periode ini', r.profit], ['Total ekuitas akhir', r.totalEquity, true]]],
+    ['Perubahan ekuitas', [['Modal saham', capital], ['Laba ditahan sebelum periode ini', r.totalEquity - capital - other - r.profit], ['Akun ekuitas lain', other], ['Laba bersih periode ini', r.profit], ['Total ekuitas akhir', r.totalEquity, true]]],
     ['Arus kas', [...list(r.flow), ['Saldo awal kas dan bank', r.cashStart], ['Saldo akhir kas dan bank', r.cashEnd, true]]],
   ];
 }
