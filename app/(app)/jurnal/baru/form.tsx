@@ -1,5 +1,6 @@
 'use client';
 import { useActionState, useState, startTransition } from 'react';
+import { warnings } from '@/lib/transaksi.mjs';
 import { saveJournal } from '../../../actions';
 
 type Line = { key: number; account: string; debit: string; credit: string; activity: string; side?: string };
@@ -17,6 +18,8 @@ export default function Form({ accounts, templates, today }: any) {
   return <form onSubmit={(e) => { // tanpa reset otomatis, isian tetap ada bila ditolak
     e.preventDefault();
     const data = new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter);
+    const odd = data.get('intent') === 'post' ? warnings(lines, accounts) : [];
+    if (odd.length && !window.confirm(`Saldo ${odd.join(', ')} akan menjadi minus. Tetap posting?`)) return;
     startTransition(() => action(data));
   }}>
     {state.error && <p className="notice bad" role="alert">{state.error}</p>}

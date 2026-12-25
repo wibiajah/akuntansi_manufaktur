@@ -1,5 +1,6 @@
 import { requireUser } from '@/lib/auth';
 import { reports } from '@/lib/ledger.mjs';
+import { Export } from '@/lib/client';
 import { getPeriod, PeriodTabs, rp } from '@/lib/ui';
 
 type Row = [string, number?, boolean?];
@@ -21,6 +22,7 @@ export default async function Page({ searchParams }: any) {
   return <>
     <h1>Laporan keuangan {current.name}</h1>
     <PeriodTabs periods={periods} current={current} path="/laporan" />
+    <Export name={`laporan-${current.name}`} />
     <div className="reports">
     <Statement title="Laba rugi" rows={[...list(r.sales), ['Penjualan bersih', net, true], ...list(r.cogs, true), ['Laba kotor', gross, true],
       ...list(r.opex, true), ['Laba sebelum pajak', before, true], ...list(r.tax, true), ['Laba bersih', r.profit, true]]} />

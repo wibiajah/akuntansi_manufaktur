@@ -7,9 +7,11 @@ import { Submit } from './client';
 const steps: [string, string, string][] = [
   ['/', 'Ringkasan', 'Posisi kas, laba bersih, dan total aset periode terpilih. Angka hanya berasal dari jurnal yang sudah diposting.'],
   ['/akun', 'Daftar akun', 'Bagan akun adalah daftar pos pencatatan: aset, liabilitas, ekuitas, pendapatan, dan beban. Saldo normal menunjukkan sisi penambah saldo (debit atau kredit).'],
+  ['/transaksi', 'Transaksi cepat', 'Cara termudah mencatat: pilih jenis transaksi, isi nilainya, lalu debit dan kredit disusun otomatis.'],
   ['/jurnal', 'Jurnal', 'Setiap transaksi dicatat di sini dengan total debit sama dengan kredit. Draf belum memengaruhi saldo. Jurnal yang sudah diposting tidak diubah, tetapi dikoreksi dengan jurnal balik. Alur pabrik: bahan baku, barang dalam proses, barang jadi, lalu harga pokok penjualan.'],
   ['/buku-besar', 'Buku besar', 'Riwayat mutasi per akun: saldo awal, debit, kredit, dan saldo berjalan. Pakai untuk menelusuri asal sebuah angka.'],
   ['/neraca-saldo', 'Neraca saldo', 'Daftar saldo semua akun untuk memeriksa total debit sama dengan kredit sebelum menyusun laporan. Seimbang belum tentu bebas salah akun.'],
+  ['/produksi', 'Stok dan produksi', 'Nilai persediaan yang masuk dan keluar, serta harga pokok barang yang selesai diproduksi.'],
   ['/laporan', 'Laporan keuangan', 'Laba rugi (kinerja), neraca (posisi keuangan), perubahan ekuitas, dan arus kas, dihitung otomatis dari jurnal.'],
   ['/periode', 'Periode', 'Tutup periode setelah semua transaksi dicek. Periode yang sudah ditutup tidak bisa dibuka lagi.'],
 ];

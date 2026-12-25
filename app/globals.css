@@ -80,3 +80,4 @@ button.danger{background:var(--red);border-color:var(--red)}
 .tour{position:fixed;right:16px;bottom:16px;width:min(380px,calc(100% - 32px));z-index:20;border:2px solid var(--green)}
 .tour small{color:var(--muted)}
 .scroll table{border:0;border-radius:0}
+@media print{aside,.help,.tabs,.noprint,.tour{display:none}.shell,.reports{display:block}body{background:#fff}section{break-inside:avoid}}

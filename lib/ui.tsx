@@ -20,3 +20,7 @@ export function PeriodTabs({ periods, current, path }: { periods: any[]; current
   return <nav className="tabs">{periods.map((p) =>
     <Link key={p.id} href={`${path}?periode=${p.id}`} aria-current={p.id === current.id ? 'page' : undefined}>{p.name}</Link>)}</nav>;
 }
+
+export const getAccounts = () => q(`SELECT a.id, a.code, a.name, a.is_cash, a.normal_balance, coalesce(sum(l.debit-l.credit),0) saldo
+  FROM accounts a LEFT JOIN (journal_lines l JOIN journals j ON j.id=l.journal_id AND j.status='posted') ON l.account_id=a.id
+  WHERE a.is_active GROUP BY a.id ORDER BY a.code`);
