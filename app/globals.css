@@ -53,3 +53,29 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute
  .who{flex-direction:row;justify-content:space-between;align-items:center;margin:0}.who button{width:auto}
  input,select{font-size:16px}
 }
+
+/* tata letak */
+main{margin:0 auto}
+h1{letter-spacing:-.01em;padding-bottom:14px;border-bottom:1px solid var(--rule)}
+.scroll{margin-bottom:20px}
+td .actions{margin:0}
+th{white-space:nowrap}
+.help{margin:0 0 20px;background:#e7f4ee;border-radius:8px;padding:10px 14px}
+.help summary{cursor:pointer;font-weight:600;color:var(--green)}.help p{max-width:70ch}
+.entry{background:#fff;border:1px solid var(--rule);border-radius:8px;margin-bottom:14px;overflow:hidden}
+.entry header{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;padding:12px 14px}
+.entry header p{margin:2px 0 0;color:var(--muted)}
+.entry .scroll{border:0;border-top:1px solid var(--rule);border-radius:0;margin:0}
+.entry td:first-child{width:60%}
+.badge{font-size:12px;padding:2px 8px;border-radius:99px;background:#e7f4ee;color:var(--green);margin-left:8px}
+.badge.draft{background:#fff1d6;color:#7a5200}
+.reports{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:0 20px;align-items:start}
+section table{overflow:hidden}
+.overlay{position:fixed;inset:0;background:#0b1f18b3;display:grid;place-items:center;padding:16px;z-index:30}
+.dialog,.tour{background:#fff;border-radius:12px;padding:20px;box-shadow:0 12px 40px #0005}
+.dialog{width:min(440px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.dialog h2,.tour h2{margin:0}
+.dialog form{border-top:1px solid var(--rule);display:flex;flex-direction:column;gap:10px}
+button.danger{background:var(--red);border-color:var(--red)}
+.tour{position:fixed;right:16px;bottom:16px;width:min(380px,calc(100% - 32px));z-index:20;border:2px solid var(--green)}
+.tour small{color:var(--muted)}

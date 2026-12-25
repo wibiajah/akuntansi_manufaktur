@@ -25,7 +25,7 @@ export async function login(form: FormData) {
   const [u] = await q('SELECT * FROM users WHERE email=$1', [String(form.get('email')).trim().toLowerCase()]);
   if (!u || !(await bcrypt.compare(String(form.get('password')), u.password_hash))) redirect(back('/login', 'error', 'Email atau password salah.'));
   await createSession(u);
-  redirect('/');
+  redirect('/?masuk=1');
 }
 
 export async function logout() {
@@ -92,4 +92,25 @@ export async function resetDemo() {
     await c.query(`TRUNCATE ${TABLES} RESTART IDENTITY CASCADE`);
     await seed(c);
   }));
+}
+
+export async function startEmpty(form: FormData) {
+  await requireUser('admin');
+  if (form.get('confirm') !== 'KOSONGKAN') redirect('/?masuk=1');
+  let url = '/?tur=1';
+  try {
+    await tx(async (c: any) => {
+      const copy = `backup_${Date.now()}`;
+      await c.query(`CREATE SCHEMA ${copy}`);
+      for (const t of ['accounts', 'periods', 'journals', 'journal_lines'])
+        await c.query(`CREATE TABLE ${copy}.${t} AS TABLE public.${t}`);
+      await c.query('DELETE FROM journals');
+      await c.query("UPDATE periods SET status='open'");
+    });
+  } catch (e) {
+    console.error(e);
+    url = back('/', 'error', 'Gagal mengosongkan data. Data lama tidak berubah.');
+  }
+  revalidatePath('/', 'layout');
+  redirect(url);
 }

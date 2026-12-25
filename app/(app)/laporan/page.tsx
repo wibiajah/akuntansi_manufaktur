@@ -21,6 +21,7 @@ export default async function Page({ searchParams }: any) {
   return <>
     <h1>Laporan keuangan {current.name}</h1>
     <PeriodTabs periods={periods} current={current} path="/laporan" />
+    <div className="reports">
     <Statement title="Laba rugi" rows={[...list(r.sales), ['Penjualan bersih', net, true], ...list(r.cogs, true), ['Laba kotor', gross, true],
       ...list(r.opex, true), ['Laba sebelum pajak', before, true], ...list(r.tax, true), ['Laba bersih', r.profit, true]]} />
     <Statement title="Neraca" rows={[...list(r.assets), ['Total aset', r.totalAssets, true], ...list(r.debts), ['Total liabilitas', r.totalDebts, true],
@@ -28,5 +29,6 @@ export default async function Page({ searchParams }: any) {
     <Statement title="Perubahan ekuitas" rows={[['Modal saham', capital], ['Laba ditahan sebelum periode ini', r.totalEquity - capital - r.profit],
       ['Laba bersih periode ini', r.profit], ['Total ekuitas akhir', r.totalEquity, true]]} />
     <Statement title="Arus kas" rows={[...list(r.flow), ['Saldo awal kas dan bank', r.cashStart], ['Saldo akhir kas dan bank', r.cashEnd, true]]} />
+    </div>
   </>;
 }
