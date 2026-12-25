@@ -1,0 +1,94 @@
+'use server';
+import bcrypt from 'bcryptjs';
+import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
+import { createSession, requireUser } from '@/lib/auth';
+import { q, tx } from '@/lib/db.mjs';
+import * as L from '@/lib/ledger.mjs';
+import { seed, TABLES } from '@/lib/schema.mjs';
+
+const back = (path: string, key: 'ok' | 'error', msg: string) => `${path}?${key}=${encodeURIComponent(msg)}`;
+
+/** Jalankan aksi lalu kembali ke halaman asal dengan pesan. */
+async function run(path: string, ok: string, fn: () => Promise<unknown>) {
+  let url = back(path, 'ok', ok);
+  try { await fn(); } catch (e) {
+    if (!(e instanceof L.UserError)) { console.error(e); url = back(path, 'error', 'Gagal menyimpan. Coba lagi.'); }
+    else url = back(path, 'error', e.message);
+  }
+  revalidatePath('/', 'layout');
+  redirect(url);
+}
+
+export async function login(form: FormData) {
+  const [u] = await q('SELECT * FROM users WHERE email=$1', [String(form.get('email')).trim().toLowerCase()]);
+  if (!u || !(await bcrypt.compare(String(form.get('password')), u.password_hash))) redirect(back('/login', 'error', 'Email atau password salah.'));
+  await createSession(u);
+  redirect('/');
+}
+
+export async function logout() {
+  (await cookies()).delete('sesi');
+  redirect('/login');
+}
+
+export async function saveJournal(_: { error: string }, form: FormData): Promise<{ error: string }> {
+  const user = await requireUser('admin', 'staf');
+  const ids = form.getAll('account'), debit = form.getAll('debit'), credit = form.getAll('credit'), act = form.getAll('activity');
+  const lines = ids.map((id, i) => ({ accountId: Number(id), debit: Number(debit[i] || 0), credit: Number(credit[i] || 0), activity: String(act[i]) }))
+    .filter((l) => l.accountId || l.debit || l.credit);
+  const postNow = form.get('intent') === 'post';
+  try {
+    const date = String(form.get('date'));
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { error: 'Isi tanggal.' };
+    await L.saveJournal({ userId: user.id, date, description: String(form.get('description')).slice(0, 200), lines, postNow });
+  } catch (e) {
+    if (e instanceof L.UserError) return { error: e.message };
+    console.error(e);
+    return { error: 'Gagal menyimpan. Periksa nilai yang diisi.' };
+  }
+  revalidatePath('/', 'layout');
+  redirect(back('/jurnal', 'ok', postNow ? 'Jurnal diposting.' : 'Draf disimpan.'));
+}
+
+export async function postDraft(form: FormData) {
+  await requireUser('admin', 'staf');
+  await run('/jurnal', 'Jurnal diposting.', () => L.postJournal(Number(form.get('id'))));
+}
+export async function removeDraft(form: FormData) {
+  await requireUser('admin', 'staf');
+  await run('/jurnal', 'Draf dihapus.', () => L.deleteDraft(Number(form.get('id'))));
+}
+export async function reverse(form: FormData) {
+  const user = await requireUser('admin', 'staf');
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+  await run('/jurnal', 'Jurnal balik diposting.', () => L.reverseJournal(Number(form.get('id')), user.id, today));
+}
+export async function closePeriod(form: FormData) {
+  const user = await requireUser('admin');
+  await run('/periode', 'Periode ditutup.', () => L.closePeriod(Number(form.get('id')), user.id));
+}
+
+export async function addAccount(form: FormData) {
+  await requireUser('admin');
+  await run('/akun', 'Akun ditambahkan.', async () => {
+    const code = String(form.get('code')).trim(), name = String(form.get('name')).trim(), category = String(form.get('category'));
+    if (!/^\d{4}$/.test(code) || !name) throw new L.UserError('Kode harus 4 angka dan nama wajib diisi.');
+    const rows = await q('INSERT INTO accounts(code,name,category,normal_balance) VALUES ($1,$2,$3,$4) ON CONFLICT (code) DO NOTHING RETURNING id',
+      [code, name, category, form.get('normal') === 'K' ? 'K' : 'D']);
+    if (!rows.length) throw new L.UserError('Kode akun sudah dipakai.');
+  });
+}
+export async function toggleAccount(form: FormData) {
+  await requireUser('admin');
+  await run('/akun', 'Status akun diubah.', () => q('UPDATE accounts SET is_active = NOT is_active WHERE id=$1', [Number(form.get('id'))]));
+}
+
+export async function resetDemo() {
+  await requireUser('admin');
+  await run('/periode', 'Data demo dikembalikan.', () => tx(async (c: any) => {
+    await c.query(`TRUNCATE ${TABLES} RESTART IDENTITY CASCADE`);
+    await seed(c);
+  }));
+}
