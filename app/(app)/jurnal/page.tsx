@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { requireUser } from '@/lib/auth';
 import { q } from '@/lib/db.mjs';
 import { getPeriod, Notice, PeriodTabs, rp, tgl } from '@/lib/ui';
+import { Submit } from '@/lib/client';
 import { postDraft, removeDraft, reverse } from '../../actions';
 
 export default async function Page({ searchParams }: any) {
@@ -21,8 +22,8 @@ export default async function Page({ searchParams }: any) {
     <Notice error={sp.error} ok={sp.ok} />
     <PeriodTabs periods={periods} current={current} path="/jurnal" />
     {write && <p><Link className="button" href="/jurnal/baru">Buat jurnal</Link></p>}
-    {!list.length && <p>Belum ada jurnal di periode ini.</p>}
-    <div className="scroll"><table>
+    {!list.length && <p className="card empty">Belum ada jurnal di periode ini.</p>}
+    {list.length > 0 && <div className="scroll"><table>
       <thead><tr><th>Tanggal</th><th>Nomor</th><th>Akun</th><th className="num">Debit</th><th className="num">Kredit</th></tr></thead>
       {list.map((lines) => { const j = lines[0]; return <tbody key={j.id}>
         {lines.map((l, i) => <tr key={l.line}>
@@ -30,16 +31,16 @@ export default async function Page({ searchParams }: any) {
           <td>{i === 0 && <><b>{j.number}</b> {j.status === 'draft' && '(draf)'}<br />{j.description}
             {write && current.status === 'open' && <div className="actions">
               {j.status === 'draft' && <>
-                <form action={postDraft}><input type="hidden" name="id" value={j.id} /><button>Posting</button></form>
-                <form action={removeDraft}><input type="hidden" name="id" value={j.id} /><button className="plain">Hapus draf</button></form></>}
+                <form action={postDraft}><input type="hidden" name="id" value={j.id} /><Submit>Posting</Submit></form>
+                <form action={removeDraft}><input type="hidden" name="id" value={j.id} /><Submit className="plain" confirm="Hapus draf ini? Tidak bisa dikembalikan.">Hapus draf</Submit></form></>}
               {j.status === 'posted' && !j.reversed && !['balik', 'penutup'].includes(j.type) &&
-                <form action={reverse}><input type="hidden" name="id" value={j.id} /><button className="plain">Balik jurnal</button></form>}
+                <form action={reverse}><input type="hidden" name="id" value={j.id} /><Submit className="plain" confirm="Buat jurnal balik untuk transaksi ini?">Balik jurnal</Submit></form>}
             </div>}</>}</td>
           <td>{l.code} {l.name}</td>
           <td className="num">{Number(l.debit) ? rp(Number(l.debit)) : ''}</td>
           <td className="num">{Number(l.credit) ? rp(Number(l.credit)) : ''}</td>
         </tr>)}
       </tbody>; })}
-    </table></div>
+    </table></div>}
   </>;
 }

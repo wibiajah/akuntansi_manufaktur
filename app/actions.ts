@@ -87,6 +87,7 @@ export async function toggleAccount(form: FormData) {
 
 export async function resetDemo() {
   await requireUser('admin');
+  if (process.env.DEMO_MODE !== 'true') redirect(back('/periode', 'error', 'Reset data hanya tersedia di mode demo.'));
   await run('/periode', 'Data demo dikembalikan.', () => tx(async (c: any) => {
     await c.query(`TRUNCATE ${TABLES} RESTART IDENTITY CASCADE`);
     await seed(c);
