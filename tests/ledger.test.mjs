@@ -13,7 +13,7 @@ const entry = async (date, dr, cr, v) => ({ userId: 1, date, description: 'uji',
   lines: [{ accountId: await acc(dr), debit: v }, { accountId: await acc(cr), credit: v }] });
 
 test('buku besar', { skip: !process.env.TEST_DATABASE_URL }, async (t) => {
-  await tx(async (c) => { await c.query(`DROP TABLE IF EXISTS ${TABLES} CASCADE`); await c.query(SCHEMA); await seed(c); });
+  await tx(async (c) => { await c.query(`DROP TABLE IF EXISTS ${TABLES} CASCADE`); await c.query(SCHEMA); await seed(c, true); });
   await t.test('angka sama dengan Excel v4', async () => {
     const r = await L.reports(await dec());
     assert.deepEqual([r.totalAssets, r.totalRight, r.profit, r.cashEnd], [77580000, 77580000, 1326000, 46380000]);

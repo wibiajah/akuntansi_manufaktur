@@ -7,7 +7,7 @@ const { SCHEMA, seed, TABLES } = await import('../lib/schema.mjs');
 const L = await import('../lib/ledger.mjs');
 
 test('audit', { skip: !process.env.TEST_DATABASE_URL }, async (t) => {
-  await tx(async (c) => { await c.query(`DROP TABLE IF EXISTS ${TABLES} CASCADE`); await c.query(SCHEMA); await seed(c); });
+  await tx(async (c) => { await c.query(`DROP TABLE IF EXISTS ${TABLES} CASCADE`); await c.query(SCHEMA); await seed(c, true); });
   const id = Object.fromEntries((await q('SELECT id,code FROM accounts')).map((a) => [a.code, a.id]));
   const entry = (dr, cr, v, more) => ({ userId: 1, date: '2026-12-20', description: 'uji', postNow: true, lines: [{ accountId: id[dr], debit: v }, { accountId: id[cr], credit: v }], ...more });
   const count = async () => (await q('SELECT count(*)::int n FROM journals'))[0].n;
