@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { startEmpty } from '@/app/actions';
+import { loadSample, startEmpty } from '@/app/actions';
 import { Submit } from './client';
 
 const all: [string, string, string][] = [
@@ -27,6 +27,7 @@ export function Guide({ admin, write }: { admin: boolean; write: boolean }) {
   useEffect(() => {
     if (params.get('masuk')) setAsk(true);
     if (params.get('tur')) go(0);
+    if (params.get('contoh')) setAsk(false);
   }, [params]);
 
   function go(i: number) {
@@ -41,6 +42,10 @@ export function Guide({ admin, write }: { admin: boolean; write: boolean }) {
     {ask && <div className="overlay"><div className="dialog" role="dialog" aria-modal="true" aria-labelledby="pilih">
       <h2 id="pilih">Mau mulai dari mana?</h2>
       <button type="button" onClick={() => go(0)}>Lanjut dengan data yang ada</button>
+      {admin && <form action={loadSample}>
+        <p><b>Isi data contoh.</b> Untung Rp400.000, ada utang dan piutang. Jurnal yang sekarang diganti untuk semua pengguna, dan data lama dicadangkan di database.</p>
+        <Submit>Isi data contoh</Submit>
+      </form>}
       {admin && <form action={startEmpty}>
         <p><b>Mulai dengan data kosong.</b> Semua jurnal dihapus untuk semua pengguna. Daftar akun tetap ada, dan data lama dicadangkan di database.</p>
         <label>Ketik KOSONGKAN untuk konfirmasi<input name="confirm" value={word} onChange={(e) => setWord(e.target.value)} autoComplete="off" /></label>

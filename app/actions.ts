@@ -7,6 +7,7 @@ import { createSession, requireUser } from '@/lib/auth';
 import { q, tx } from '@/lib/db.mjs';
 import * as L from '@/lib/ledger.mjs';
 import { seed, TABLES } from '@/lib/schema.mjs';
+import { isiContoh } from '@/lib/contoh.mjs';
 
 const back = (path: string, key: 'ok' | 'error', msg: string) => `${path}?${key}=${encodeURIComponent(msg)}`;
 
@@ -97,18 +98,39 @@ export async function resetDemo() {
   }));
 }
 
+/** Cadangkan lalu hapus semua jurnal. */
+async function kosongkan(c: any) {
+  const copy = `backup_${Date.now()}`;
+  await c.query(`CREATE SCHEMA ${copy}`);
+  for (const t of ['accounts', 'periods', 'journals', 'journal_lines', 'bills'])
+    await c.query(`CREATE TABLE ${copy}.${t} AS TABLE public.${t}`);
+  await c.query('DELETE FROM journals');
+  await c.query("UPDATE periods SET status='open'");
+}
+
+export async function loadSample() {
+  await requireUser('admin');
+  let url = '/?contoh=1';
+  try {
+    await tx(async (c: any) => {
+      await kosongkan(c);
+      await isiContoh(c);
+    });
+  } catch (e) {
+    console.error(e);
+    url = back('/', 'error', 'Gagal mengisi data contoh. Data lama tidak berubah.') + '&contoh=1';
+  }
+  revalidatePath('/', 'layout');
+  redirect(url);
+}
+
 export async function startEmpty(form: FormData) {
   await requireUser('admin');
   if (form.get('confirm') !== 'KOSONGKAN') redirect('/?masuk=1');
   let url = '/?tur=1';
   try {
     await tx(async (c: any) => {
-      const copy = `backup_${Date.now()}`;
-      await c.query(`CREATE SCHEMA ${copy}`);
-      for (const t of ['accounts', 'periods', 'journals', 'journal_lines', 'bills'])
-        await c.query(`CREATE TABLE ${copy}.${t} AS TABLE public.${t}`);
-      await c.query('DELETE FROM journals');
-      await c.query("UPDATE periods SET status='open'");
+      await kosongkan(c);
     });
   } catch (e) {
     console.error(e);
