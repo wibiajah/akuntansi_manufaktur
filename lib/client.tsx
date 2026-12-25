@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useFormStatus } from 'react-dom';
 
-const menu = [['/', 'Ringkasan'], ['/transaksi', 'Transaksi cepat'], ['/jurnal', 'Jurnal'], ['/akun', 'Daftar akun'], ['/buku-besar', 'Buku besar'],
+const menu = [['/', 'Ringkasan'], ['/transaksi', 'Transaksi cepat'], ['/jurnal', 'Jurnal'], ['/piutang', 'Piutang & utang'], ['/akun', 'Daftar akun'], ['/buku-besar', 'Buku besar'],
   ['/neraca-saldo', 'Neraca saldo'], ['/produksi', 'Stok & produksi'], ['/laporan', 'Laporan'], ['/periode', 'Periode']];
 
 export function Nav() {

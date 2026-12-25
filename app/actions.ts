@@ -42,7 +42,7 @@ export async function saveJournal(_: { error: string }, form: FormData): Promise
   try {
     const date = String(form.get('date'));
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { error: 'Isi tanggal.' };
-    await L.saveJournal({ userId: user.id, date, description: String(form.get('description')).slice(0, 200), lines, postNow });
+    await L.saveJournal({ userId: user.id, date, description: String(form.get('description')).slice(0, 200), lines, postNow, party: String(form.get('party') ?? '').trim().slice(0, 100), due: String(form.get('due') ?? '') });
   } catch (e) {
     if (e instanceof L.UserError) return { error: e.message };
     console.error(e);
@@ -102,7 +102,7 @@ export async function startEmpty(form: FormData) {
     await tx(async (c: any) => {
       const copy = `backup_${Date.now()}`;
       await c.query(`CREATE SCHEMA ${copy}`);
-      for (const t of ['accounts', 'periods', 'journals', 'journal_lines'])
+      for (const t of ['accounts', 'periods', 'journals', 'journal_lines', 'bills'])
         await c.query(`CREATE TABLE ${copy}.${t} AS TABLE public.${t}`);
       await c.query('DELETE FROM journals');
       await c.query("UPDATE periods SET status='open'");
@@ -113,4 +113,10 @@ export async function startEmpty(form: FormData) {
   }
   revalidatePath('/', 'layout');
   redirect(url);
+}
+
+export async function saveNote(form: FormData) {
+  await requireUser('admin');
+  await q('INSERT INTO notes(id,body) VALUES (1,$1) ON CONFLICT (id) DO UPDATE SET body=$1', [String(form.get('body')).slice(0, 5000)]);
+  revalidatePath('/laporan');
 }

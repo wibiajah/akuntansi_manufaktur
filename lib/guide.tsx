@@ -6,6 +6,7 @@ import { Submit } from './client';
 
 const steps: [string, string, string][] = [
   ['/', 'Ringkasan', 'Posisi kas, laba bersih, dan total aset periode terpilih. Angka hanya berasal dari jurnal yang sudah diposting.'],
+  ['/piutang', 'Piutang dan utang', 'Siapa yang belum membayar kamu, dan utang mana yang harus kamu bayar. Pembayaran menutup tagihan tertua lebih dulu.'],
   ['/akun', 'Daftar akun', 'Bagan akun adalah daftar pos pencatatan: aset, liabilitas, ekuitas, pendapatan, dan beban. Saldo normal menunjukkan sisi penambah saldo (debit atau kredit).'],
   ['/transaksi', 'Transaksi cepat', 'Cara termudah mencatat: pilih jenis transaksi, isi nilainya, lalu debit dan kredit disusun otomatis.'],
   ['/jurnal', 'Jurnal', 'Setiap transaksi dicatat di sini dengan total debit sama dengan kredit. Draf belum memengaruhi saldo. Jurnal yang sudah diposting tidak diubah, tetapi dikoreksi dengan jurnal balik. Alur pabrik: bahan baku, barang dalam proses, barang jadi, lalu harga pokok penjualan.'],

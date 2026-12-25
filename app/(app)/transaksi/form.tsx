@@ -3,7 +3,7 @@ import { useActionState, useState, startTransition } from 'react';
 import { saveJournal } from '../../actions';
 import { TYPES, build, warnings } from '@/lib/transaksi.mjs';
 
-export default function Form({ accounts, today }: any) {
+export default function Form({ accounts, today, parties }: any) {
   const [type, setType] = useState<keyof typeof TYPES>('beli');
   const [amount, setAmount] = useState(''), [hpp, setHpp] = useState(''), [rate, setRate] = useState('11'), [pay, setPay] = useState('1102');
   const [state, action, pending] = useActionState(saveJournal, { error: '' });
@@ -11,6 +11,8 @@ export default function Form({ accounts, today }: any) {
   const method = t.pay ? (t.pay[pay] ? pay : '1102') : '';
   const lines = build(type, { amount: Number(amount), pay: method, rate: Number(rate), hpp: Number(hpp) })
     .map((l: any) => ({ ...l, acc: accounts.find((a: any) => a.code === l.code) }));
+
+  const credit = lines.some((l: any) => ['1103', '2101'].includes(l.code));
 
   return <form onSubmit={(e) => {
     e.preventDefault();
@@ -27,6 +29,8 @@ export default function Form({ accounts, today }: any) {
       {t.pay && <label>Cara bayar<select value={method} onChange={(e) => setPay(e.target.value)}>{Object.entries(t.pay).map(([k, v]) => <option key={k} value={k}>{v as string}</option>)}</select></label>}
       {t.ppn && <label>PPN (%)<input type="number" min="0" max="100" value={rate} onChange={(e) => setRate(e.target.value)} /></label>}
       {t.hpp && <label>Harga pokok barang yang dijual (Rp)<input type="number" min="1" step="0.01" value={hpp} onChange={(e) => setHpp(e.target.value)} required /></label>}
+      {credit && <label>Nama pelanggan atau pemasok<input name="party" list="parties" maxLength={100} required /><datalist id="parties">{parties.map((p: string) => <option key={p} value={p} />)}</datalist></label>}
+      {credit && (type === 'jual' || type === 'beli') && <label>Jatuh tempo<input type="date" name="due" required /></label>}
       <label>Keterangan<input name="description" key={type} defaultValue={t.label} required /></label>
     </div>
     <input type="hidden" name="intent" value="post" />
