@@ -4,7 +4,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { startEmpty } from '@/app/actions';
 import { Submit } from './client';
 
-const steps: [string, string, string][] = [
+const all: [string, string, string][] = [
   ['/', 'Ringkasan', 'Posisi kas, laba bersih, dan total aset periode terpilih. Angka hanya berasal dari jurnal yang sudah diposting.'],
   ['/piutang', 'Piutang dan utang', 'Siapa yang belum membayar kamu, dan utang mana yang harus kamu bayar. Pembayaran menutup tagihan tertua lebih dulu.'],
   ['/akun', 'Daftar akun', 'Bagan akun adalah daftar pos pencatatan: aset, liabilitas, ekuitas, pendapatan, dan beban. Saldo normal menunjukkan sisi penambah saldo (debit atau kredit).'],
@@ -17,7 +17,8 @@ const steps: [string, string, string][] = [
   ['/periode', 'Periode', 'Tutup periode setelah semua transaksi dicek. Periode yang sudah ditutup tidak bisa dibuka lagi.'],
 ];
 
-export function Guide({ admin }: { admin: boolean }) {
+export function Guide({ admin, write }: { admin: boolean; write: boolean }) {
+  const steps = all.filter((s) => write || s[0] !== '/transaksi');
   const router = useRouter(), path = usePathname(), params = useSearchParams();
   const [ask, setAsk] = useState(false);
   const [step, setStep] = useState(-1);

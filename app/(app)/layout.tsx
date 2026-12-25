@@ -9,9 +9,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return <div className="shell">
     <aside>
       <Link href="/" className="brand">Buku Pabrik</Link>
-      <Nav />
+      <Nav write={user.role !== 'pimpinan'} />
       <form action={logout} className="who"><span>{user.name}<small>{user.role}</small></span><Submit>Keluar</Submit></form>
     </aside>
-    <main><Guide admin={user.role === 'admin'} />{children}</main>
+    <main><Guide admin={user.role === 'admin'} write={user.role !== 'pimpinan'} />{children}</main>
   </div>;
 }

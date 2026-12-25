@@ -6,9 +6,9 @@ import { useFormStatus } from 'react-dom';
 const menu = [['/', 'Ringkasan'], ['/transaksi', 'Transaksi cepat'], ['/jurnal', 'Jurnal'], ['/piutang', 'Piutang & utang'], ['/akun', 'Daftar akun'], ['/buku-besar', 'Buku besar'],
   ['/neraca-saldo', 'Neraca saldo'], ['/produksi', 'Stok & produksi'], ['/laporan', 'Laporan'], ['/periode', 'Periode']];
 
-export function Nav() {
+export function Nav({ write }: { write: boolean }) {
   const path = usePathname();
-  return <nav aria-label="Menu utama">{menu.map(([href, label]) =>
+  return <nav aria-label="Menu utama">{menu.filter(([href]) => write || href !== '/transaksi').map(([href, label]) =>
     <Link key={href} href={href} aria-current={(href === '/' ? path === '/' : path.startsWith(href)) ? 'page' : undefined}>{label}</Link>)}</nav>;
 }
 

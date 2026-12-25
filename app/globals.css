@@ -82,3 +82,9 @@ button.danger{background:var(--red);border-color:var(--red)}
 .scroll table{border:0;border-radius:0}
 @media print{aside,.help,.tabs,.noprint,.tour{display:none}.shell,.reports{display:block}body{background:#fff}section{break-inside:avoid}}
 textarea{font:inherit;width:100%;min-width:0;padding:10px;border:1px solid #a9bdb4;border-radius:6px}section.card{margin-top:20px}
+label{min-width:0;max-width:100%}
+label input,label select{min-width:0;width:100%}
+label input[type=date]{min-width:150px}
+td select{width:100%;min-width:150px;max-width:260px}
+td input[type=number]{width:130px}
+td select[name=activity]{min-width:120px}
